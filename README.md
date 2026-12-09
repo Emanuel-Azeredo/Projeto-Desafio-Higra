@@ -77,26 +77,6 @@ src/test/java/.../SaudeBombaTest.java        20 testes de cenário (rodam sem o 
 src/test/java/.../SistemaTest.java           sobe o sistema inteiro e importa um CSV
 ```
 
----
-
-## Roteiro de leitura (para a aula)
-
-| Ordem | Arquivo | O que observar |
-|---|---|---|
-| 1 | `dominio/Leitura.java` | Uma classe simples: atributos `private final`, construtor e getters. É uma linha da planilha. |
-| 2 | `dominio/HoraAnalisada.java` | A "janela de 1 hora". Repare no método `mediaConfiavel`, que devolve `null` quando o sensor está travado. |
-| 3 | `regras/Regra.java` | A **classe mãe** abstrata. Todas as regras têm código, desconto, persistência e mensagem. O método `avaliar` é abstrato: cada filha escreve o seu. |
-| 4 | `regras/RegraAcimaDoNormal.java` | Uma **classe filha**. O `avaliar` é um `if` direto com os números do relatório. Compare com R1, R3 e R4. |
-| 5 | `regras/MotorDeRegras.java` | O coração do sistema. Os vetores `horasSeguidas[]` e `horasRecuperacao[]` guardam a memória de cada regra. Acompanhe no quadro uma sequência de horas. |
-| 6 | `regras/MotorDeRegras.java` → `calcularNota` | A fórmula da turma: `100 − descontos`, nunca abaixo de 0. |
-| 7 | `tratamentos/Tratamentos.java` | Como as 60 leituras de uma hora viram uma média, e como a bomba desligada, o sensor travado e a falta de dados são tratados. |
-| 8 | `dominio/EventoFalha.java` → `confrontar` | Como se mede se o sistema avisou antes do alarme da HIGRA. |
-| 9 | `SaudeBombaTest.java` | Cada teste é um cenário com nome em português. É uma boa forma de conferir se entenderam as regras. |
-
-**Exercício sugerido:** criar a regra R5 como uma nova classe filha de `Regra` (por exemplo, temperatura do mancal radial acima de um limite) e registrá-la em `SaudeBombaApplication.motorDeRegras`. O motor não precisa mudar: é o princípio aberto/fechado na prática.
-
----
-
 ## Decisões técnicas
 
 | Decisão | Por quê |
