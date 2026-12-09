@@ -1,0 +1,11 @@
+target/
+dados/
+*.log
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/
+nbactions.xml

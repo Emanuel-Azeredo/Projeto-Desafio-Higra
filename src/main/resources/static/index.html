@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manutenção Preditiva HIGRA</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topo">
+    <div class="marca">
+        <!-- Logotipo oficial em static/logo-higra.png -->
+        <img src="logo-higra.png" alt="HIGRA" class="logo" onerror="this.remove()">
+        <h1>Manutenção Preditiva</h1>
+    </div>
+    <select id="bomba" aria-label="Bomba"></select>
+</header>
+
+<nav class="abas" role="tablist">
+    <button class="aba ativa" data-aba="painel" role="tab">Painel</button>
+    <button class="aba" data-aba="historico" role="tab">Histórico</button>
+    <button class="aba" data-aba="alertas" role="tab">Alertas</button>
+    <button class="aba" data-aba="confronto" role="tab">Antes do alarme</button>
+    <button class="aba" data-aba="regras" role="tab">Regras</button>
+    <button class="aba" data-aba="dados" role="tab">Importar</button>
+</nav>
+
+<main>
+    <div id="vazio" class="aviso-vazio" hidden>Nenhuma bomba importada. Vá em <strong>Importar</strong>.</div>
+
+    <!-- ===== PAINEL ===== -->
+    <section id="painel" class="conteudo ativo">
+        <div class="momento">
+            <button id="horaAnterior" title="Hora anterior">◀</button>
+            <input type="range" id="controleHora" min="0" max="0" value="0" aria-label="Hora analisada">
+            <button id="horaSeguinte" title="Próxima hora">▶</button>
+            <strong id="momentoTexto" class="momento-texto">—</strong>
+        </div>
+        <div id="atalhosEventos" class="atalhos"></div>
+
+        <div class="grade-painel">
+            <div class="cartao cartao-nota" id="cartaoNota">
+                <small>Nota de saúde</small>
+                <div class="nota" id="nota">—</div>
+                <div class="faixa" id="faixaNota"></div>
+                <p class="mensagem" id="mensagem"></p>
+            </div>
+            <div class="cartao">
+                <h2>Descontos</h2>
+                <p class="conta" id="conta"></p>
+                <ul class="motivos" id="motivos"></ul>
+            </div>
+            <div class="cartao">
+                <h2>Médias da hora</h2>
+                <div class="medias" id="medias"></div>
+            </div>
+        </div>
+
+        <div class="cartao">
+            <h2>Regras nesta hora</h2>
+            <table class="tabela">
+                <thead><tr><th>Regra</th><th>Condição</th><th>Situação</th><th>Valores</th></tr></thead>
+                <tbody id="tabelaRegrasHora"></tbody>
+            </table>
+        </div>
+
+        <div class="cartao">
+            <h2>Nota no mês</h2>
+            <div class="grafico alto"><canvas id="graficoNotaHoras"></canvas></div>
+        </div>
+    </section>
+
+    <!-- ===== HISTÓRICO ===== -->
+    <section id="historico" class="conteudo">
+        <div class="cartao">
+            <h2>Nota por dia</h2>
+            <div class="grafico"><canvas id="graficoNotaDias"></canvas></div>
+        </div>
+        <div class="cartao">
+            <h2>Corrente média (A)</h2>
+            <div class="grafico"><canvas id="graficoCorrente"></canvas></div>
+        </div>
+        <div class="cartao">
+            <h2>Vazão média (m³/h)</h2>
+            <div class="grafico"><canvas id="graficoVazao"></canvas></div>
+        </div>
+        <p class="legenda"><span class="cor verde"></span>Faixa normal <span class="cor laranja"></span>Limite crítico <span class="cor vermelha"></span>Alarme HIGRA</p>
+    </section>
+
+    <!-- ===== ALERTAS ===== -->
+    <section id="alertas" class="conteudo">
+        <div class="cartao">
+            <h2>Alertas <span class="contador" id="contadorAlertas"></span></h2>
+            <table class="tabela">
+                <thead><tr><th>Regra</th><th>Disparou</th><th>Encerrou</th><th>Motivo</th></tr></thead>
+                <tbody id="tabelaAlertas"></tbody>
+            </table>
+        </div>
+        <div class="cartao">
+            <h2>Ocorrências <span class="contador" id="contadorOcorrencias"></span></h2>
+            <table class="tabela">
+                <thead><tr><th>Tipo</th><th>Início</th><th>Duração</th><th>Detalhe</th></tr></thead>
+                <tbody id="tabelaOcorrencias"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===== ANTES DO ALARME ===== -->
+    <section id="confronto" class="conteudo">
+        <div class="indicadores">
+            <div class="cartao indicador"><small>Avisados antes do alarme</small><strong id="indPegos">—</strong></div>
+            <div class="cartao indicador"><small>Antecedência média</small><strong id="indAntecedencia">—</strong></div>
+            <div class="cartao indicador"><small>Avisos falsos</small><strong id="indFalsos">—</strong></div>
+            <div class="cartao indicador"><small>Regras</small><strong id="indRegras">—</strong></div>
+        </div>
+        <div class="cartao">
+            <h2>Falhas reais × primeiro aviso</h2>
+            <table class="tabela">
+                <thead><tr><th>Evento</th><th>Alarme HIGRA</th><th>Primeiro aviso</th><th>Antecedência</th></tr></thead>
+                <tbody id="tabelaConfronto"></tbody>
+            </table>
+        </div>
+        <details class="cartao">
+            <summary><h2>Avisos falsos</h2></summary>
+            <table class="tabela">
+                <thead><tr><th>Regra</th><th>Disparou</th><th>Motivo</th></tr></thead>
+                <tbody id="tabelaFalsos"></tbody>
+            </table>
+        </details>
+    </section>
+
+    <!-- ===== REGRAS ===== -->
+    <section id="regras" class="conteudo">
+        <div class="cartao">
+            <h2>Regras</h2>
+            <table class="tabela">
+                <thead><tr><th>#</th><th>Nome</th><th>Condição (média da hora)</th><th>Persistência</th><th>Desconto</th></tr></thead>
+                <tbody id="tabelaRegras"></tbody>
+            </table>
+            <p class="conta" id="formulaNota"></p>
+        </div>
+        <div class="cartao">
+            <h2>Tratamentos</h2>
+            <ul class="lista" id="listaTratamentos"></ul>
+        </div>
+    </section>
+
+    <!-- ===== IMPORTAR ===== -->
+    <section id="dados" class="conteudo">
+        <div class="cartao">
+            <h2>Importar planilha (.xlsx ou .csv)</h2>
+            <form id="formImportar" class="form-importar">
+                <input type="file" id="arquivo" accept=".xlsx,.xlsm,.csv,.txt" required>
+                <button type="submit" class="botao">Importar</button>
+                <button type="button" id="botaoReprocessar" class="botao secundario">Rodar as regras de novo</button>
+            </form>
+            <div id="resultadoImportacao" class="resultado"></div>
+        </div>
+    </section>
+</main>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
